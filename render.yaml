@@ -1,0 +1,13 @@
+# Render đọc tệp này khi bạn tạo Blueprint.
+services:
+  - type: web
+    name: boi-ca-vuot-song
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false

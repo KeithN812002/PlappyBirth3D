@@ -1,0 +1,10 @@
+{
+  "name": "boi-ca-vuot-song",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Game chim bay 3D chủ đề Tết, có bảng xếp hạng",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": "24.x" },
+  "dependencies": { "pg": "^8.23.1" }
+}
