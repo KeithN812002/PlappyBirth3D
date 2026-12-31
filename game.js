@@ -10,8 +10,8 @@ const MODES = {
   normal: { speed: 15.5, gain: 7, twist: 1,   r0: 3.5, r1: 2.6, side: 5.5, drift: .32 },
   hard:   { speed: 18.5, gain: 8, twist: 1.12, r0: 3.1, r1: 2.3, side: 6.5, drift: .5 },
 };
-/* ===== Luật tính điểm và tiền. server.js có bản sao để kiểm tra điểm gửi lên, đổi ở đây thì đổi cả bên đó ===== */
-const GATE = 10, PERFECT = 5, COIN = 10, SACK = 500, SACK_EVERY = 100, PARTY_EVERY = 500;
+/* ===== Luật: mỗi khung 1 điểm; tiền xu tính riêng, không cộng vào điểm. server.js có bản sao để kiểm tra điểm gửi lên, đổi ở đây thì đổi cả bên đó ===== */
+const GATE = 1, COIN = 10, SACK = 500, SACK_EVERY = 100, PARTY_EVERY = 500;
 const GRAVITY = 23, FLAP = 8.6, STEER = 12, BIRD_R = .4, CEILING = 17;
 
 /* ===== Bốn buổi trong ngày, đổi sau mỗi 12 khung ===== */
@@ -82,7 +82,7 @@ const mtx = new T.Matrix4(), qu = new T.Quaternion(), eu = new T.Euler(), v1 = n
 
 /* ===== Trạng thái ===== */
 let mode = 'normal', cfg = MODES.normal, state = 'menu', G, gates = [], seeds = [], gen, skyT = 0, clock = 0;
-let party = 0, dusk = 0, sacks = [], bests = {}; try { bests = JSON.parse(localStorage.getItem('boica.best2')) || {}; mode = MODES[localStorage.getItem('boica.mode')] ? localStorage.getItem('boica.mode') : 'normal'; } catch {}
+let party = 0, dusk = 0, sacks = [], bests = {}; try { bests = JSON.parse(localStorage.getItem('boica.best3')) || {}; mode = MODES[localStorage.getItem('boica.mode')] ? localStorage.getItem('boica.mode') : 'normal'; } catch {}
 const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 $('m-' + mode).checked = true;
 const keys = {}, ptr = { on: false, steer: 0 };
@@ -152,7 +152,7 @@ function hurt(why) {                                        // chỉ có một m
   state = 'fall'; G.why = why; G.dead = 0; G.vy = why === 'water' ? 3 : 5; Sound.mood(.45);
 }
 function finish() {
-  state = 'over'; const b = bests[mode] || 0, rec = G.score > b; if (rec) { bests[mode] = G.score; store('boica.best2', JSON.stringify(bests)); }
+  state = 'over'; const b = bests[mode] || 0, rec = G.score > b; if (rec) { bests[mode] = G.score; store('boica.best3', JSON.stringify(bests)); }
   $('overT').textContent = rec ? 'Kỷ lục mới!' : { miss: 'Lỡ mất khung rồi!', water: 'Rơi xuống sông rồi!', frame: 'Va vào khung rồi!' }[G.why];
   $('oScore').textContent = G.score; $('oBest').textContent = max(b, G.score); $('oCash').textContent = vnd(money()); if (rec) Fireworks.salvo(8); $('over').hidden = false; $('again').focus({ preventScroll: true });
   saveRun({ mode, gates: G.gates, perfect: G.perfect, coins: G.coins, sacks: G.sacks, score: G.score, money: money() });
@@ -186,11 +186,11 @@ function step(dt) {
     if (demo) continue;
     if (m > BIRD_R) {
       G.gates++; const per = hypot(G.x - g.x, G.y - g.y) < g.r * .34, name = Tet.KINDS[g.kind].name, fresh = !G.met.has(name); G.met.add(name); if (per) G.perfect++;
-      let say = fresh ? name + '!' : per ? 'Chuẩn tâm +' + PERFECT + '!' : '';
+      let say = fresh ? name + '!' : per ? 'Chuẩn tâm!' : '';
       Sound.gate(G.gates, per); burst(g.root.position.x, g.y, g.root.position.z, per ? 34 : 16, SPARK, g.r * 2.4, 2, .24);
       if (G.gates % 12 === 0) { const k = (base() + G.gates / 12) % 4; say = ['Sáng mùng Một', 'Giữa trưa', 'Hoàng hôn', 'Đêm giao thừa!'][k]; if (k === 3) Fireworks.salvo(9); }
       if (fresh && G.met.size === Tet.KINDS.length) { say = 'Đủ bộ 12 khung Tết!'; Sound.heal(); Fireworks.salvo(7); }
-      const big = addScore(GATE + (per ? PERFECT : 0)); if (big || say) toast(big || say, big); hud(); pop('score');
+      const big = addScore(GATE); if (big || say) toast(big || say, big); hud(); pop('score');
     } else { g.bad = 1; hurt(m > -.35 * g.r ? 'frame' : 'miss'); if (state !== 'play') return; }
   }
   if (!demo) for (const q of seeds) if (!q.got && abs(q.s - G.s) < 1 && hypot(q.x - G.x, q.y - G.y) < 1.35) {
@@ -307,8 +307,11 @@ document.querySelectorAll('[name=mode]').forEach(e => e.onchange = () => { mode 
 /* ===== Tên và bảng xếp hạng ===== */
 const LABEL = { easy: 'Dễ', normal: 'Vừa', hard: 'Khó' }; let pend = null, turn = 0;
 try { $('name').value = localStorage.getItem('boica.name') || ''; } catch {}
+const HEAD = ['Hạng', 'Tên', 'Điểm', 'Tiền xu'];
 function table(el, res, n, me) {                            // tên là chữ người khác gõ nên chỉ đưa vào bằng textContent
-  el.replaceChildren(...res.rows.slice(0, n).map((q, i) => { const li = document.createElement('li'); if (me && q.name.toLowerCase() === me.toLowerCase()) li.className = 'me'; for (const t of [i + 1, q.name, q.score, vnd(q.money)]) li.append(Object.assign(document.createElement('span'), { textContent: t })); return li; }));
+  const row = (cells, cls) => { const li = document.createElement('li'); if (cls) li.className = cls; for (const t of cells) li.append(Object.assign(document.createElement('span'), { textContent: t })); return li; };
+  const rows = res.rows.slice(0, n).map((q, i) => row([i + 1, q.name, q.score, vnd(q.money)], me && q.name.toLowerCase() === me.toLowerCase() ? 'me' : ''));
+  el.replaceChildren(...(rows.length ? [row(HEAD, 'head'), ...rows] : []));
 }
 const HERE = 'Chưa nối máy chủ, điểm chỉ lưu trên máy này.';
 async function saveRun(run) {

@@ -54,8 +54,8 @@ input[type=text]::placeholder{color:#4c6d7a;opacity:1}
 .small{background:var(--orange);color:#fff;font-weight:700;border-radius:999px;padding:0 20px;height:50px}
 #oMsg,#bMsg{margin:0 0 12px;font-size:15px}#oMsg:empty,#bMsg:empty{display:none}#save,#retry{margin:0 auto 14px}#retry{display:block}
 .top{list-style:none;margin:0 0 16px;padding:0;text-align:left;font-variant-numeric:tabular-nums}.top:empty{display:none}
-.top li{display:grid;grid-template-columns:28px minmax(0,1fr) auto minmax(78px,auto);gap:8px;padding:7px 10px;border-radius:10px}
-.top li:nth-child(odd){background:#eaf4f8}.top li.me{background:#ffe9a6;font-weight:700}
+.top li{display:grid;grid-template-columns:38px minmax(0,1fr) 52px 84px;gap:8px;padding:7px 10px;border-radius:10px}
+.top li:nth-child(even){background:#eaf4f8}.top .head{font-size:13px;padding-block:2px;color:#3d5f6d}.top .head span:nth-child(3){font-weight:500}.top li.me{background:#ffe9a6;font-weight:700}
 .top span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top span:nth-child(n+3){text-align:right}.top span:nth-child(3){font-weight:700}
 .tabs{margin:0 0 14px}.tabs label span{padding:9px;font-weight:700;font-size:16px;background:#eaf4f8}
 .plain{display:block;margin:14px auto 0;padding:11px 18px;background:none;font-weight:700;min-height:44px}

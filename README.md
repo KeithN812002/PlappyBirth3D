@@ -27,11 +27,11 @@ Mở thẳng `index.html` vẫn chơi được, khi đó điểm chỉ lưu trê
 
 | Việc | Giá trị |
 | --- | --- |
-| Qua một khung | 10 điểm |
-| Bay đúng tâm khung | thêm 5 điểm |
-| Đồng xu | 10đ |
+| Qua một khung | 1 điểm |
+| Đồng xu | 10đ, không cộng vào điểm |
 | Túi xu, xuất hiện mỗi 100 điểm | 500đ |
 | Pháo hoa mừng | mỗi 500 điểm |
+| Xếp hạng | theo điểm; bằng điểm thì ai nhiều tiền xu hơn đứng trên |
 | Số mạng | 1 |
 
 Sửa các số này ở đầu `game.js` **và** đầu `server.js`.

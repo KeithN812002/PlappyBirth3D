@@ -3,8 +3,8 @@
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const { Pool } = require('pg');
 
-/* ===== Luật tính điểm: bản sao của game.js, đổi bên đó thì đổi cả ở đây ===== */
-const GATE = 10, PERFECT = 5, COIN = 10, SACK = 500, SACK_EVERY = 100;
+/* ===== Luật tính điểm và tiền: bản sao của game.js, đổi bên đó thì đổi cả ở đây ===== */
+const GATE = 1, COIN = 10, SACK = 500, SACK_EVERY = 100;
 const PACE = { easy: 1.6, normal: 2, hard: 2.3 };           // số khung mỗi giây nhiều nhất có thể qua ở từng mức
 const TICKET_TTL = 24 * 36e5;
 
@@ -50,7 +50,7 @@ function check(b, now = Date.now()) {
   const name = clean(b.name); if (!name) throw new Bad('Hãy nhập tên.');
   if (!Object.hasOwn(PACE, b.mode)) throw new Bad('Mức chơi không hợp lệ.');
   const { mode, gates, perfect, coins, sacks } = b; for (const v of [gates, perfect, coins, sacks]) if (!Number.isInteger(v) || v < 0 || v > 1e5) throw new Bad('Điểm không hợp lệ.');
-  const seconds = Math.floor((now - t.at) / 1000), score = gates * GATE + perfect * PERFECT;
+  const seconds = Math.floor((now - t.at) / 1000), score = gates * GATE;
   if (perfect > gates || gates > seconds * PACE[mode] + 2 || coins > gates * 2 + 8 || sacks > Math.floor(score / SACK_EVERY)) throw new Bad('Điểm không khớp với thời gian chơi nên không được lưu.', 422);
   return { id: t.id, name, key: name.toLowerCase(), mode, gates, perfect, coins, sacks, score, money: coins * COIN + sacks * SACK, seconds };
 }

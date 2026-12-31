@@ -1,7 +1,7 @@
 // Bảng xếp hạng. Mọi việc liên lạc với máy chủ nằm ở đây, đổi chỗ lưu thì chỉ sửa tệp này.
 // Không có máy chủ (mở bằng nhấp đúp, hoặc link chơi thử) thì điểm lưu trên máy người chơi.
 const Board = (() => {
-  const API = 'api/', KEY = 'boica.board', HOUR = 36e5, web = /^https?:$/.test(location.protocol);
+  const API = 'api/', KEY = 'boica.board2', HOUR = 36e5, web = /^https?:$/.test(location.protocol);
   let ticket = null, asking = null;
   const fail = (msg, final) => Object.assign(new Error(msg), { final });
   async function call(path, body, ms = 75000) {             // gói miễn phí của Render cần thời gian để thức dậy
