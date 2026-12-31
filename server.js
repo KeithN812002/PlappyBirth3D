@@ -83,7 +83,7 @@ async function api(req, url) {
 
 /* ===== Tệp tĩnh: chỉ phát đúng danh sách này ===== */
 const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
-const FILES = ['index.html', 'style.css', 'vendor/three.min.js', 'vendor/three.LICENSE.txt', ...['assets', 'fx', 'tet', 'world', 'bird', 'fireworks', 'audio', 'leaderboard', 'game'].map(f => f + '.js')];
+const FILES = ['index.html', 'style.css', 'vendor/three.min.js', 'vendor/three.LICENSE.txt', ...['assets', 'fx', 'tet', 'world', 'bird', 'fireworks', 'audio', 'tilt', 'leaderboard', 'game'].map(f => f + '.js')];
 const site = new Map(FILES.map(f => { const raw = fs.readFileSync(path.join(__dirname, f)); return ['/' + f, { raw, br: zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }), type: TYPE[path.extname(f)], tag: '"' + crypto.createHash('sha1').update(raw).digest('base64url') + '"' }]; }));
 site.set('/', site.get('/index.html'));
 const SAFE = {

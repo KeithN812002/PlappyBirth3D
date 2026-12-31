@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bói Cá Vượt Sông</title>
-<meta name="claude:search" content="Bói Cá Vượt Sông is a 3D arcade flying game played in the browser. The player flaps and steers a kingfisher, seen from behind, through twelve Vietnamese Tet (Lunar New Year) frames such as chung cake, apricot blossom, lantern, coin and dragon along a winding river through a gorge. The scenery is a lush rocky gorge with waterfalls, mist and reflective water, changing from morning to a New Year's Eve night with fireworks, with an original spring tune. One life per flight; old-style coins and coin pouches add up to in-game money, fireworks mark every 500 points, and a leaderboard ranks players by name. Also: one-button bird game, endless flyer, game chim bay 3D.">
+<meta name="claude:search" content="Bói Cá Vượt Sông is a 3D arcade flying game played in the browser. The player flaps and steers a kingfisher (on phones, by tilting the device), seen from behind, through twelve Vietnamese Tet (Lunar New Year) frames such as chung cake, apricot blossom, lantern, coin and dragon along a winding river through a gorge. The scenery is a lush rocky gorge with waterfalls, mist and reflective water, changing from morning to a New Year's Eve night with fireworks, with an original spring tune. One life per flight; old-style coins and coin pouches add up to in-game money, fireworks mark every 500 points, and a leaderboard ranks players by name. Also: one-button bird game, endless flyer, game chim bay 3D.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -35,8 +35,8 @@
       <label><input type="radio" name="mode" id="m-hard" value="hard"><span><b>Khó</b>Cua gắt, nhanh</span></label>
     </fieldset>
     <div class="go"><input type="text" id="name" maxlength="16" placeholder="Tên của bạn" aria-label="Tên của bạn trên bảng xếp hạng" autocomplete="nickname" spellcheck="false"><button id="play" class="big">Bay thôi</button></div>
-    <p class="keys"><span class="pc"><kbd>Space</kbd> vỗ cánh, <kbd>←</kbd> <kbd>→</kbd> lái, <kbd>N</kbd> tắt nhạc, <kbd>P</kbd> tạm dừng</span><span class="touch">Chạm để vỗ cánh. Chạm lệch trái hoặc phải để lái.</span></p>
-    <div class="opts"><button id="rank">Bảng xếp hạng</button><button id="time"></button><button id="music"></button><button id="gfx"></button></div>
+    <p class="keys"><span class="pc"><kbd>Space</kbd> vỗ cánh, <kbd>←</kbd> <kbd>→</kbd> lái, <kbd>N</kbd> tắt nhạc, <kbd>P</kbd> tạm dừng</span><span class="touch" id="how"></span></p>
+    <div class="opts"><button id="rank">Bảng xếp hạng</button><button id="tilt" hidden></button><button id="time"></button><button id="music"></button><button id="gfx"></button></div>
   </div>
 </main>
 
@@ -74,6 +74,7 @@
 <script src="bird.js"></script>
 <script src="fireworks.js"></script>
 <script src="audio.js"></script>
+<script src="tilt.js"></script>
 <script src="leaderboard.js"></script>
 <script src="game.js"></script>
 </body>

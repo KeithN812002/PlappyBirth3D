@@ -167,13 +167,13 @@ function autopilot() {
 }
 function step(dt) {
   clock += dt; G.flapT += dt; G.inv = max(0, G.inv - dt); G.shake = max(0, G.shake - dt * 2.4);
-  if (state === 'ready') { G.y = 6 + sin(clock * 2.4) * .3; G.vy = 0; if (G.flapT > .55) G.flapT = 0; return; }
+  if (state === 'ready') { Tilt.follow(dt); G.y = 6 + sin(clock * 2.4) * .3; G.vy = 0; if (G.flapT > .55) G.flapT = 0; return; }
   if (state === 'fall') { G.dead += dt; G.vy -= GRAVITY * dt; G.y += G.vy * dt; G.s += G.speed * .35 * dt; if (G.y < 0 && !G.sunk) { G.sunk = 1; const p = bird.root.position; burst(p.x, .2, p.z, 60, DROP, 4, 14, .3, 9); Sound.splash(); } if (G.dead > 1.25) finish(); return; }
   if (state === 'over') return;
   const demo = state === 'menu';
   G.speed = cfg.speed + cfg.gain * smooth(0, 50, G.gates);
   const was = G.s; G.s += G.speed * dt; at(G.s, 0, o2);
-  let st = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + (ptr.on ? ptr.steer : 0);
+  let st = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + (Tilt.live ? Tilt.steer() : ptr.on ? ptr.steer : 0);
   if (demo || test) st = autopilot(); else if (cfg.assist) { const g = gates.find(g => !g.done); st = clamp(st * .6 + clamp((g.x - G.x) * .5, -.8, .8), -1, 1); }
   G.vx = lerp(G.vx, clamp(st, -1, 1) * STEER, 1 - Math.exp(-7 * dt)); G.st = st;
   G.x += (G.vx - (demo ? 0 : clamp(o2.k * G.speed ** 2 * cfg.drift, -6, 6))) * dt;          // cua đẩy chim ra ngoài
@@ -290,13 +290,21 @@ const show = id => { for (const k of ['menu', 'over', 'paused', 'board']) $(k).h
 function start() {
   Board.begin(); if ($('name').value) store('boica.name', $('name').value = Board.clean($('name').value));
   Sound.init(); Sound.mood(1); if (!Sound.playing) Sound.restart(); Sound.play(); reset(); state = 'ready'; show(''); hud(); if (eve) { toast('Chúc mừng năm mới!'); Fireworks.salvo(6); } document.activeElement?.blur();
-  $('hint').textContent = coarse ? (cfg.assist ? 'Chạm để vỗ cánh' : 'Chạm để vỗ cánh, chạm bên trái hoặc phải để lái') : cfg.assist ? 'Nhấn Space để vỗ cánh' : 'Nhấn Space để vỗ cánh, giữ ← → để lái';
+  hint(); Tilt.center(); Tilt.ask().then(ok => ok || toast('Lái bằng cách chạm nhé!', true));
+}
+function hint() {
+  $('hint').textContent = Tilt.live ? 'Chạm để vỗ cánh, nghiêng máy sang trái hoặc phải để lái' : coarse ? (cfg.assist ? 'Chạm để vỗ cánh' : 'Chạm để vỗ cánh, chạm bên trái hoặc phải để lái') : cfg.assist ? 'Nhấn Space để vỗ cánh' : 'Nhấn Space để vỗ cánh, giữ ← → để lái';
 }
 function home() { Sound.play(); Sound.mood(.45); state = 'menu'; reset(); show('menu'); }
-let held; function pause() { if (state === 'play' || state === 'ready') { held = state; state = 'paused'; Sound.stop(); show('paused'); $('resume').focus({ preventScroll: true }); } else if (state === 'paused') { state = held; show(''); keys.l = keys.r = false; Sound.play(); document.activeElement?.blur(); } }
+let held; function pause() { if (state === 'play' || state === 'ready') { held = state; state = 'paused'; Sound.stop(); show('paused'); $('resume').focus({ preventScroll: true }); } else if (state === 'paused') { state = held; show(''); keys.l = keys.r = false; Tilt.center(); Sound.play(); document.activeElement?.blur(); } }
 $('play').onclick = start; $('again').onclick = start; $('home').onclick = home; $('quit').onclick = home; $('resume').onclick = pause; $('pause').onclick = pause;
 const gfxUI = () => $('gfx').textContent = 'Đồ họa: ' + { auto: 'tự động', 2: 'cao', 0: 'nhẹ' }[gfx]; gfxUI();
 $('gfx').onclick = () => { gfx = { auto: '2', 2: '0', 0: 'auto' }[gfx]; level = gfx === 'auto' ? (coarse ? 1 : 2) : +gfx; seen = slow = 0; store('boica.gfx', gfx); gfxUI(); size(); };
+const tiltUI = () => { $('tilt').textContent = 'Lái: ' + (Tilt.want ? 'nghiêng máy' : 'chạm'); $('how').textContent = Tilt.want ? 'Chạm để vỗ cánh, nghiêng máy để lái.' : 'Chạm để vỗ cánh. Chạm lệch trái hoặc phải để lái.'; }; $('tilt').hidden = !Tilt.can; tiltUI();
+$('tilt').onclick = () => { Tilt.toggle(); tiltUI(); Tilt.ask(); };
+Tilt.onlive(() => { if (state === 'ready') hint(); });
+// xoay máy giữa chừng thì tạm dừng, bay tiếp sẽ lấy lại điểm giữa
+const turned = () => { if (Tilt.live && state === 'play') pause(); }; screen.orientation?.addEventListener ? screen.orientation.addEventListener('change', turned) : addEventListener('orientationchange', turned);
 const timeUI = () => $('time').textContent = 'Bắt đầu: ' + (eve ? 'đêm giao thừa' : 'ban ngày'); timeUI();
 $('time').onclick = () => { eve = !eve; store('boica.start', eve ? 'eve' : 'day'); timeUI(); skyT = base(); };
 const musicUI = v => { $('music').textContent = 'Nhạc: ' + (v ? 'bật' : 'tắt'); $('note').classList.toggle('off', !v); }, music = () => musicUI(Sound.toggleMusic()); musicUI(Sound.musicOn);
@@ -349,7 +357,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.l = false; if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.r = false; });
 const aim = e => { const v = (e.clientX - innerWidth / 2) / (innerWidth * .3); ptr.steer = abs(v) < .22 ? 0 : clamp(v, -1, 1); };
-$('view').addEventListener('pointerdown', e => { if (e.button) return; aim(e); ptr.on = true; flap(); if (state === 'play') G.vx += ptr.steer * 5; });
+$('view').addEventListener('pointerdown', e => { if (e.button) return; aim(e); ptr.on = true; flap(); if (state === 'play' && !Tilt.live) G.vx += ptr.steer * 5; });
 addEventListener('pointermove', e => ptr.on && aim(e)); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => ptr.on = false);
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('blur', () => { keys.l = keys.r = ptr.on = false; });

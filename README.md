@@ -23,6 +23,10 @@ DATABASE_URL="postgresql://…" npm start     # có lưu điểm (PowerShell: $e
 
 Mở thẳng `index.html` vẫn chơi được, khi đó điểm chỉ lưu trên máy.
 
+## Cách lái
+
+Máy tính: `Space` vỗ cánh, `←` `→` lái. Điện thoại: chạm để vỗ cánh, nghiêng máy để lái; iPhone và một số bản Chrome hỏi quyền cảm biến ở lần bấm **Bay thôi** đầu tiên. Không có cảm biến, bị từ chối quyền, hoặc chọn **Lái: chạm** thì chạm lệch trái hoặc phải để lái. Cảm biến chỉ chạy trên địa chỉ `https`. Độ nhạy nằm ở đầu `tilt.js`.
+
 ## Luật
 
 | Việc | Giá trị |
